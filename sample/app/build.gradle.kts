@@ -26,5 +26,5 @@ android {
 }
 
 dependencies {
-    implementation(files("libs/astraisland-sdk-0.1.3.aar"))
+    implementation(files("libs/astraisland-sdk-0.2.0.aar"))
 }

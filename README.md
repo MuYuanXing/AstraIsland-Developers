@@ -2,25 +2,25 @@
 
 星河岛在手机前置摄像头周围显示进行中的事项。应用通过星河岛 SDK 提供内容，排版、动效与显示规则由星河岛统一完成。
 
-当前版本 **0.1.3**（公开测试，通信版本 7）。播放器与歌词插件可使用 `IslandSong` 向实际播放会话提供整首歌曲。产品介绍、设计规范与接入说明见 [星河岛开发者平台](https://astraflow.cc/island/)。
+当前版本 **0.2.0**（公开测试，通信版本 8）。双端 1:1 统一九套展开卡片模板与星流原创展开卡片视觉，并完整保留 `IslandSong` 整首歌曲供词接口。产品介绍、设计规范与接入说明见 [星河岛开发者平台](https://astraflow.cc/island/)。
 
-工具包版本与文档修订分别记录，当前说明与展示资料见 [更新日志](CHANGELOG.md)。
+工具包版本与文档修订分别记录，当前说明与升级指引见 [更新日志](CHANGELOG.md)。
 
 ## 使用条件
 
 | 项目 | 要求 |
 | --- | --- |
 | 接入应用 | Android 8.0（API 26）及以上；compileSdk 26 及以上；Java 17；Kotlin 工程需 Kotlin 2.1 及以上 |
-| 用户设备 | Android 15 及以上，已安装并启用星流和星河岛。ColorOS 系统流体云已内置于星流。 |
+| 用户设备 | Android 15 及以上，已安装并启用支持通信版本 8 的星流和星河岛。ColorOS 15–17 系统流体云与 vivo / iQOO OriginOS 5 及以上原子岛事件接入均已内置于星流。 |
 
 ## 开始接入
 
-1. 下载 `sdk/astraisland-sdk-0.1.3.aar`（可用 `SHA256SUMS` 校验），放入应用模块的 `libs` 目录。
+1. 下载 `sdk/astraisland-sdk-0.2.0.aar`（可用 `SHA256SUMS` 校验），放入应用模块的 `libs` 目录。
 2. 在应用模块的 `build.gradle.kts` 中加入：
 
    ```kotlin
    dependencies {
-       implementation(files("libs/astraisland-sdk-0.1.3.aar"))
+       implementation(files("libs/astraisland-sdk-0.2.0.aar"))
    }
    ```
 
@@ -28,11 +28,11 @@
 
 ## 消息、短信与快捷回复
 
-消息与短信使用同一套消息模板，可提供回复输入条、发送键与「标为已读」按钮。查看 [完整接入说明与状态配图](docs/API.md#72-消息短信回复与标为已读)，或打开网站的 [消息模板](https://astraflow.cc/island/develop-templates.html#message) 与 [回复、发送和已读操作](https://astraflow.cc/island/develop-interaction.html#reply)。实际发送和会话已读由接入应用完成。
+消息与短信使用同一套消息模板，可提供紧凑一行回复输入条、发送键、内嵌底部图标键与「标为已读」文字胶囊。查看 [完整接入说明与状态配图](docs/API.md#72-消息短信回复与标为已读)，或打开网站的 [消息模板](https://astraflow.cc/island/develop-templates.html#message) 与 [回复、发送和已读操作](https://astraflow.cc/island/develop-interaction.html#reply)。实际发送和会话已读由接入应用完成。
 
 ## 示例工程
 
-`sample/` 是完整的 Android 示例工程，逐一演示九套卡片、各类按钮、收尾、回复、进度拖动、用户收起与结束回调，并附 Java 调用示例。在 `sample/local.properties` 中配置 `sdk.dir` 后，用 Android Studio 打开 `sample` 目录运行，或在仓库根目录执行 `./gradlew -p sample :app:assembleDebug`（Windows 使用 `gradlew.bat`）。
+`sample/` 是完整的 Android 示例工程，逐一演示九套统一展开卡片、单行分权底栏与按钮排法、收尾、回复、进度拖动、用户收起与结束回调，并附 Java 调用示例与歌曲供词演示。在 `sample/local.properties` 中配置 `sdk.dir` 后，用 Android Studio 打开 `sample` 目录运行，或在仓库根目录执行 `./gradlew -p sample :app:assembleDebug`（Windows 使用 `gradlew.bat`）。
 
 ## 文件
 

@@ -4,7 +4,6 @@ import android.app.Activity
 import android.app.PendingIntent
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Color
 import android.os.Bundle
 import android.widget.Button
 import android.widget.LinearLayout
@@ -12,7 +11,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.astraisland.sdk.BarIconButton
 import com.astraisland.sdk.BuiltinSymbol
-import com.astraisland.sdk.ButtonLayout
 import com.astraisland.sdk.ButtonStyle
 import com.astraisland.sdk.Capsule
 import com.astraisland.sdk.CapsuleTail
@@ -43,9 +41,7 @@ import com.astraisland.sdk.Priority
 import com.astraisland.sdk.ProgressCard
 import com.astraisland.sdk.Satellite
 import com.astraisland.sdk.StatusCard
-import com.astraisland.sdk.StatusValue
 import com.astraisland.sdk.TextButton
-import com.astraisland.sdk.TimerControl
 import com.astraisland.sdk.ToggleButton
 import java.util.concurrent.Executors
 
@@ -89,7 +85,6 @@ class MainActivity : Activity() {
         button("通用卡片") { show("generic", generic()) }
         button("进度卡片") { show("progress", progress(0.45f), progressCapsule(0.45f)) }
         button("强调卡片（取件码）") { show("code", emphasisCode()) }
-        button("强调卡片（倒计时）") { show("timer", emphasisTimer(), timerCapsule()) }
         button("明细卡片") { show("details", details()) }
         button("状态卡片") { show("status", status()) }
         button("大图卡片（10 秒后消失）") { show("picture", picture(), dismiss = DismissPolicy.afterMillis(10_000L)) }
@@ -98,7 +93,8 @@ class MainActivity : Activity() {
         button("对称卡片") { show("score", mirror()) }
         button("示例：下载进度") { run { ApiExamples.showDownload(client, 45) } }
         button("示例：可回复的消息") { run { ApiExamples.showMessage(client, photo(0xFF34C759.toInt()), 1001) } }
-        button("示例：倒计时") { run { ApiExamples.showFocusTimer(client, System.currentTimeMillis() + 25 * 60_000L) } }
+        button("示例：取件码") { run { ApiExamples.showPickupCode(client, "8-3-2019") } }
+        button("示例：液态充能移动电源") { run { ApiExamples.showPowerBank(client, 73) } }
         button("结束进度卡片（带收尾）") { run { client.end("progress", Outro(true, "下载完成")) } }
         button("结束全部") { run { client.endAll() } }
         button("列出仍在显示的内容") { run { client.listMine().joinToString().let { "内容：$it" } } }
@@ -121,9 +117,7 @@ class MainActivity : Activity() {
         override fun onAction(activityId: String, actionId: String) {
             append("按钮：$activityId / $actionId")
             when (actionId) {
-                TimerControl.PAUSE.actionId -> show("timer", pausedTimer(), timerCapsule(paused = true))
-                TimerControl.RESUME.actionId -> show("timer", emphasisTimer(), timerCapsule())
-                TimerControl.STOP.actionId, StatusCard.ACTION_STOP -> run { client.end(activityId) }
+                StatusCard.ACTION_STOP -> run { client.end(activityId) }
                 MediaControl.PLAY_PAUSE.actionId -> show("music", media(playing = false))
                 "subtitles" -> { subtitlesOn = !subtitlesOn; show("generic", generic()) }
             }
@@ -182,60 +176,35 @@ class MainActivity : Activity() {
         .setSatellite(Satellite.progress(fraction, IslandImage.symbol(BuiltinSymbol.DOWNLOAD)))
         .build()
 
-    private val timerEnd = System.currentTimeMillis() + 25 * 60_000L
-
-    private fun timerCapsule(paused: Boolean = false) = Capsule.Builder(IslandImage.symbol(BuiltinSymbol.TIMER))
-        .setLeadingTint(0xFFFF9F0A.toInt())
-        .setBreathing(!paused)
-        .setTrailing(if (paused) CapsuleTrailing.number("暂停") else CapsuleTrailing.countdown(timerEnd))
-        .build()
-
     // ─────────────────────── 九种卡片 ───────────────────────
 
     private fun photo(color: Int): Bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888).apply { eraseColor(color) }
 
     private fun generic(): IslandCard = GenericCard.Builder("停车计费")
         .setSubtitle("B2 层 052 号")
-        .setBody("离场前请在应用内完成缴费")
+        .setBody("离场前请在应用内完成缴费，免费时段剩余 15 分钟")
         .setImage(IslandImage.symbol(BuiltinSymbol.INFO))
-        .setValue(CardValue.text("¥12", Color.rgb(52, 199, 89)))
+        .setValue(CardValue.text("¥12"))
         .setTag(CardTag("计时中"))
         .addButton(TextButton("pay", "缴费", ButtonStyle.PRIMARY))
-        .addButton(TextButton("later", "稍后", fillColor = 0x660A84FF))
+        .addButton(TextButton("later", "稍后"))
         .addButton(TextButton("detail", "详情"))
         .addButton(ToggleButton("subtitles", "提醒", subtitlesOn))
-        // 三个文字按钮排一行；也可按卡调整每排个数、分宽与落单位置。
-        .setButtonLayout(ButtonLayout(perRow = 3))
         .build()
 
-    private fun progress(fraction: Float): IslandCard = ProgressCard.Builder("预计 12:30 送达")
-        .setSubtitle("骑手正在赶往商家")
-        .setImage(IslandImage.picture(photo(0xFFFF9500.toInt())))
+    private fun progress(fraction: Float): IslandCard = ProgressCard.Builder("星河桌面 4.2 更新包")
+        .setSubtitle("186 MB / 412 MB · 14.8 MB/s")
+        .setImage(IslandImage.symbol(BuiltinSymbol.DOWNLOAD))
         .setProgress(fraction)
-        .setStages(listOf("接单", "取餐", "送达"))
-        .setMarker(IslandImage.symbol(BuiltinSymbol.NAVIGATION))
-        .addButton(IconButton("call_rider", IslandImage.symbol(BuiltinSymbol.MESSAGE), "联系骑手"))
-        .addButton(TextButton("detail", "订单详情"))
+        .addButton(TextButton("pause_dl", "暂停"))
+        .addButton(TextButton("cancel_dl", "取消", ButtonStyle.DESTRUCTIVE))
         .build()
 
     private fun emphasisCode(): IslandCard = EmphasisCard.Builder("取件码", EmphasisValue.code("8-3-2019"))
-        .setSubtitle("菜鸟驿站 · 东门")
-        .setBody("营业至 21:00")
-        .setImage(IslandImage.picture(photo(0xFF5856D6.toInt())))
-        .addButton(TextButton("copy", "复制"))
-        .build()
-
-    private fun emphasisTimer(): IslandCard = EmphasisCard.Builder("专注", EmphasisValue.countdown(timerEnd))
-        .setSubtitle("第 2 轮")
-        .setBody("结束后休息 5 分钟")
-        .addControl(TimerControl.PAUSE)
-        .addControl(TimerControl.STOP)
-        .build()
-
-    private fun pausedTimer(): IslandCard = EmphasisCard.Builder("专注", EmphasisValue.paused(timerEnd - System.currentTimeMillis()))
-        .setSubtitle("已暂停")
-        .addControl(TimerControl.RESUME)
-        .addControl(TimerControl.STOP)
+        .setSubtitle("菜鸟驿站 · 西溪东门 2 号柜")
+        .setBody("营业至 21:00，凭取件码或扫码开柜")
+        .setImage(IslandImage.symbol(BuiltinSymbol.DOWNLOAD))
+        .addButton(TextButton("copy", "复制取件码", ButtonStyle.PRIMARY))
         .build()
 
     private fun details(): IslandCard = DetailsCard.Builder("违章提醒")
@@ -244,13 +213,13 @@ class MainActivity : Activity() {
         .addDetail("时间", "9月28日 14:43")
         .addDetail("扣分", "3 分")
         .addButton(TextButton("handle", "去处理", ButtonStyle.PRIMARY))
+        .addButton(TextButton("later", "稍后查看"))
         .build()
 
-    private fun status(): IslandCard = StatusCard.Builder("移动电源")
-        .setSubtitle("已连接")
+    private fun status(): IslandCard = StatusCard.Builder("磁吸移动电源 Pro")
+        .setSubtitle("无线快充中 · 15W")
         .setImage(IslandImage.symbol(BuiltinSymbol.BATTERY))
-        .setValue(StatusValue.text("85%"))
-        .setLevel(0.85f)
+        .setLevelPercent(73)
         .setStopButton(true)
         .build()
 

@@ -1,5 +1,17 @@
 # 更新日志
 
+## 0.2.0 · 2026-12-27
+
+公开测试版本，通信协议升级至版本 8。双端统一九套展开卡片模板，全面落地星流原创展开卡片设计语言。
+
+- **协议升级（v7 → v8）：**双端 1:1 共享 `GENERIC`、`PROGRESS`、`EMPHASIS`、`DETAILS`、`STATUS`、`PICTURE`、`MEDIA`、`MESSAGE`、`MIRROR` 九套模板；宿主与 SDK 严格对齐通信版本 8。
+- **移除淘汰能力：**移除 `ProgressCard` 多阶段与移动标记（`setStages` / `setMarker`）；移除 `EmphasisCard` 计时模式与 `TimerControl`，释放 `pause` / `resume` 为普通可用按钮编号。
+- **新增便捷接口：**新增 `StatusCard.Builder.setLevelPercent(0..100)` 一步设置液态充能比例与 32 sp 纯白百分比；新增 `EmphasisCard.Builder(title, code)` 便捷构造。
+- **星流原创视觉适配：**`StatusCard` 含 `level` 时呈现整卡持续动态双层液态波浪充能光幕；`ProgressCard` 复用 4 dp 进度条与持久锥形光束并支持相对时间展示；`EmphasisCard` 呈现无框 30 sp 焦点码 + 右侧柔白复制胶囊（自动补配复制符号）；`DetailsCard` 升级无边柔雾 2～4 列自适应防截断托盘；`GenericCard` 支持右上立式数值牌（金额自动附「已计费」）、标题旁柔绿状态微点与底部「左胶囊 + 右 36×36 圆键」自动分权单行；`MessageCard` 升级紧凑一行回复底栏（内嵌 `BarIconButton` + 右侧文字胶囊）；`IslandImage.glyph` 升级为无框纯净单色图标；全套按钮采用全圆角胶囊（`PRIMARY` 为柔白实底墨黑字）；全局移除顶部来源栏并在通用、进度、强调、明细、大图与消息卡片克制呈现相对时间。
+- **保持兼容：**`IslandSong` 整首歌曲供词接口完整保留；更新示例工程（`ApiExamples`、`MainActivity`、`JavaExample`）与接口文档。
+
+从 0.1.x 升级时，请替换工具包文件与依赖为 `astraisland-sdk-0.2.0.aar`，并移除已淘汰的 `ProgressCard.setStages` / `setMarker` 与 `EmphasisCard` 计时模式 / `TimerControl`。配套宿主需安装支持通信版本 8 的星流。
+
 ## 0.1.3 · 2026-11-21
 
 - `IslandSong` 支持播放器和插件在真实媒体会话提供歌曲身份、专辑、封面、时长、原文、译文、逐字歌词及罗马音。
